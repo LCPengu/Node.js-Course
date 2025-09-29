@@ -68,6 +68,39 @@ exports.login = catchAsync(async (req, res, next) => {
   createSendToken(user, 200, res);
 });
 
+//Only for rendered pages, no errors
+exports.isLoggedIn = catchAsync(async (req, res, next) => {
+if (req.cookies.jwt) {
+    token = req.cookies.jwt;
+  
+  if (!token) {
+    return next(
+      //new AppError('You are not logged in, Please log in to get access', 401)
+    );
+  }
+  //2. validate the token
+  const decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
+  //3. check if user still exists
+  const freshUser = await User.findById(decoded.id);
+  console.log(freshUser);
+  if (!freshUser) {
+    return next(
+      //new AppError('The user belonging to this token no longer exists', 401)
+    );
+  }
+  //4. check if user changed password after the token was isssued
+  if (!freshUser.changedPasswordAfter(decoded.iat)) {
+    return next(
+      //new AppError('User recently changed password, Please log in again', 401)
+    );
+  }
+  res.locals.user
+  req.user = freshUser;
+  next();
+}
+next()
+});
+
 exports.protect = catchAsync(async (req, res, next) => {
   //1. get token and check if it exists
   let token;
