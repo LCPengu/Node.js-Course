@@ -1,16 +1,16 @@
-const axios = require('axios');
+//const axios = require('axios');
 
 const login = async (email, password) => {
   console.log(email, password);
-  try {
-    const res = await axios.Axios({
-      method: 'POST',
-      url: 'http://127.0.0.1:3000/api/v1/users/login',
-      data: {
-        email,
-        password,
-      },
-    });
+  try{
+        const res = await axios({
+            method:"POST",
+            url: "http://localhost:8000/api/v1/users/login",
+            data:{
+                email,
+                password
+            }
+        });
 
     if(res.data.status==="success"){
       alert("Logged in successfully")
@@ -20,9 +20,9 @@ const login = async (email, password) => {
     }
     console.log(res);
   } catch (err) {
-    console.log(err.response.data);
+    console.log(err.response);
     //set to alert after fix
-    //alert(err.response.data)
+    alert(err.response.data)
   }
 };
 

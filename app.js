@@ -20,6 +20,42 @@ app.use(express.static(path.join(__dirname, 'public')));
 //security HTTP headers
 app.use(helmet());
 
+//Content Security Policy// TEST STUFF
+ app.use(
+  helmet.contentSecurityPolicy({
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", 'https://unpkg.com', 'https://cdnjs.cloudflare.com', "*"],
+      styleSrc: ["'self'", 'https://unpkg.com', 'https://fonts.googleapis.com'],
+      fontSrc: [
+        "'self'",
+        'https://fonts.googleapis.com',
+        'https://fonts.gstatic.com',
+      ],
+      imgSrc: ["'self'", 'data:', 'https://*'],
+      connectSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      upgradeInsecureRequests: [],
+    },
+  })
+);
+
+app.use((req, res, next) => {
+  res.set(
+    'Content-Security-Policy',
+    'connect-src *'
+  );
+  next();
+});
+
+app.use((req, res, next) => {
+  res.setHeader("X-XSS-Protection", "1");
+  next();
+});
+
+//tests are above
+
+
 const tourRouter = require('./routes/tourRoutes');
 const userRouter = require('./routes/userRoutes');
 const reviewsRouter = require('./routes/reviewRoutes');
